@@ -1,0 +1,20 @@
+# Scaffold
+bin/
+data/
+web/static/css/styles.css
+web/static/build/
+node_modules/
+tmp/
+.air/
+*.db
+.DS_Store
+
+# Live Rank / worktree
+.worktrees/
+tmp-shots/
+.firecrawl/
+.superpowers/
+/data/
+.env
+.env.*
+!.env.example

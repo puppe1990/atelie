@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ateliê</title>
+  {{ .inertiaHead }}
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <link rel="manifest" href="/static/manifest.webmanifest" />
+  <meta name="theme-color" content="#131313" />
+  <script>
+    (function () {
+      try {
+        var light = localStorage.getItem('atelie-theme') === 'light'
+        document.documentElement.classList.toggle('light', light)
+        document.documentElement.classList.toggle('dark', !light)
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute('content', light ? '#f4efee' : '#131313')
+      } catch (e) {}
+    })()
+  </script>
+  <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/static/icons/icon.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png" />
+</head>
+<body>
+  {{ .inertia }}
+  <script type="module" src="/static/build/assets/main.js"></script>
+</body>
+</html>
