@@ -29,16 +29,16 @@ Not a live wall. Cards: contribution per SKU, break-even units, DRE result, cash
 
 ## Routes (new)
 
-| Route | Purpose |
-| --- | --- |
-| `GET /` | Cockpit (margin / 3 SKUs) |
-| `GET /ranking` | Live Rank table (previous home) |
-| `GET/POST /skus` | Catalog: cost, price, seconds/piece, story |
-| `GET /dre` | DRE of the month |
-| `GET/POST /caixa` | Cash in/out |
-| `GET /fabrica` | Pieces/day per SKU |
-| `GET/POST /conteudo` | Store story + Instagram briefs |
-| `GET/POST /anuncios` | Ads by channel (shopee, tiktok, nini) |
+| Route                | Purpose                                    |
+| -------------------- | ------------------------------------------ |
+| `GET /`              | Cockpit (margin / 3 SKUs)                  |
+| `GET /ranking`       | Live Rank table (previous home)            |
+| `GET/POST /skus`     | Catalog: cost, price, seconds/piece, story |
+| `GET /dre`           | DRE of the month                           |
+| `GET/POST /caixa`    | Cash in/out                                |
+| `GET /fabrica`       | Pieces/day per SKU                         |
+| `GET/POST /conteudo` | Store story + Instagram briefs             |
+| `GET/POST /anuncios` | Ads by channel (shopee, tiktok, nini)      |
 
 Existing live-rank routes stay (`/orders`, `/products`, `/mix`, `/lives`, `/horarios`, `/risco`, `/pares`, TikTok connect).
 
