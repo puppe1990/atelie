@@ -35,11 +35,17 @@ func (h *ContentHandler) Index(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+	posts, err := h.store.ListContentPosts(shop.ID)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
 	props := inertia.Props{
 		"site":   meta.ForRequest(h.site, r),
 		"shop":   shopPublicProps(shop),
 		"story":  loadStory(h.store, shop.ID),
 		"briefs": briefs,
+		"posts":  posts,
 	}
 	if msg, ok := flash.MessageFromRequest(r); ok {
 		props["flash"] = inertia.Flash{msg.Kind: msg.Message}

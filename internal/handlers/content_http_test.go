@@ -45,3 +45,18 @@ func TestContent_savesStoryAndBuildsBriefs(t *testing.T) {
 		t.Fatalf("%+v", briefs)
 	}
 }
+
+func TestContent_showsPublishedInstagramPosts(t *testing.T) {
+	s := setupTestStore(t)
+	uid, _ := s.CreateUser("ig@example.com", "h")
+	shopID, _ := s.CreateShop(models.Shop{UserID: uid, Name: "A", TikTokShopID: "s", Status: "sandbox", Timezone: "UTC"})
+	_, _ = s.UpsertContentPost(models.ContentPost{ShopID: shopID, Channel: "instagram", ExternalID: "ig-1", Permalink: "https://instagram.sandbox/p/ig-1", Hook: "Vestido Midi"})
+	h := NewContentHandler(s, testSite(), cais.Config{}, setupTestInertia(t))
+	req := session.WithUserID(inertiaRequest(http.MethodGet, "/conteudo", nil), uid)
+	rr := httptest.NewRecorder()
+	h.Index(rr, req)
+	posts := assertInertiaProp(t, rr, "posts").([]any)
+	if len(posts) != 1 {
+		t.Fatalf("posts=%d", len(posts))
+	}
+}

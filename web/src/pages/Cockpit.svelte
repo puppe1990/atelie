@@ -1,4 +1,5 @@
 <script>
+  import { router } from '@inertiajs/svelte'
   import AppLayout from '../components/AppLayout.svelte'
   import SkuMarginList from '../components/SkuMarginList.svelte'
   import { formatBRLFromCents } from '../lib/money.js'
@@ -28,6 +29,15 @@
         <p class="label-caps text-mute">{shop.name || 'Loja'}</p>
         <h1 class="mt-1 text-3xl font-extrabold tracking-tight">Menos SKU, mais margem</h1>
         <p class="mt-2 text-sm text-mute">Três peças. DRE, caixa, fábrica e live no mesmo lugar — sem ficar 6 meses montando sistema.</p>
+        {#if shop.id}
+          <button
+            type="button"
+            class="mt-4 rounded-full bg-live px-5 py-2 text-sm font-bold text-white neon-live"
+            on:click={() => router.post(`/shops/${shop.id}/sync`)}
+          >
+            Puxar canais sandbox
+          </button>
+        {/if}
       </div>
 
       <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">

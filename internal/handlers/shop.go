@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 
@@ -61,11 +62,11 @@ func (h *ShopHandler) Create(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	if err := h.enqueue.EnqueueSyncShopLives(r.Context(), id); err != nil {
+	if err := enqueueShopSync(h.enqueue, r.Context(), id); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	flash.Set(w, "notice", "Loja conectada. Puxando as lives…", h.cfg.CookieSecure())
+	flash.Set(w, "notice", "Loja conectada. Puxando lives, Shopee, TikTok, Nini e fábrica…", h.cfg.CookieSecure())
 	h.inertia.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
@@ -79,10 +80,17 @@ func (h *ShopHandler) Sync(w http.ResponseWriter, r *http.Request, shopID int64)
 		http.NotFound(w, r)
 		return
 	}
-	if err := h.enqueue.EnqueueSyncShopLives(r.Context(), shopID); err != nil {
+	if err := enqueueShopSync(h.enqueue, r.Context(), shopID); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	flash.Set(w, "notice", "Sync enfileirada.", h.cfg.CookieSecure())
+	flash.Set(w, "notice", "Puxando canais sandbox: lives, ads, vendas, costura e Instagram.", h.cfg.CookieSecure())
 	h.inertia.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func enqueueShopSync(enq jobs.Enqueuer, ctx context.Context, shopID int64) error {
+	if err := enq.EnqueueSyncShopLives(ctx, shopID); err != nil {
+		return err
+	}
+	return enq.EnqueueSyncAtelier(ctx, shopID)
 }

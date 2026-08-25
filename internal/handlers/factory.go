@@ -33,11 +33,17 @@ func (h *FactoryHandler) Show(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+	lots, err := h.store.ListSewnLots(shop.ID)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
 	props := inertia.Props{
 		"site":  meta.ForRequest(h.site, r),
 		"shop":  shopPublicProps(shop),
 		"cards": snap.Cards,
 		"book":  loadBook(h.store, shop, time.Now()),
+		"lots":  lots,
 	}
 	if msg, ok := flash.MessageFromRequest(r); ok {
 		props["flash"] = inertia.Flash{msg.Kind: msg.Message}

@@ -48,6 +48,20 @@ func TestSeedDemoShop_createsSandboxShopAndCreators(t *testing.T) {
 	if len(skus) != 3 {
 		t.Fatalf("skus = %d, want 3", len(skus))
 	}
+	sales, err := s.ListSKUSales(shop.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(sales) != 4 {
+		t.Fatalf("sandbox sales = %d, want 4", len(sales))
+	}
+	posts, err := s.ListContentPosts(shop.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(posts) != 3 {
+		t.Fatalf("instagram posts = %d, want 3", len(posts))
+	}
 
 	if err := SeedDemoShop(s); err != nil {
 		t.Fatal(err)

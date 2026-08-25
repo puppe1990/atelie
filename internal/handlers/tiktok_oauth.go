@@ -99,7 +99,7 @@ func (h *TikTokOAuthHandler) Callback(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	if err := h.enqueue.EnqueueSyncShopLives(r.Context(), id); err != nil {
+	if err := enqueueShopSync(h.enqueue, r.Context(), id); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}

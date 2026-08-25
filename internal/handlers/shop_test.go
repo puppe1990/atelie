@@ -46,7 +46,10 @@ func TestShopCreate_createsSandboxAndEnqueues(t *testing.T) {
 		t.Fatalf("%+v", shop)
 	}
 	if len(enq.ShopIDs) != 1 || enq.ShopIDs[0] != shop.ID {
-		t.Fatalf("enqueued %v", enq.ShopIDs)
+		t.Fatalf("enqueued lives %v", enq.ShopIDs)
+	}
+	if len(enq.AtelierIDs) != 1 || enq.AtelierIDs[0] != shop.ID {
+		t.Fatalf("enqueued atelier %v", enq.AtelierIDs)
 	}
 }
 
@@ -82,8 +85,8 @@ func TestShopSync_enqueuesOwnedShop(t *testing.T) {
 	if rr.Code != http.StatusSeeOther {
 		t.Fatalf("status=%d", rr.Code)
 	}
-	if len(enq.ShopIDs) != 1 {
-		t.Fatalf("enqueued %v", enq.ShopIDs)
+	if len(enq.ShopIDs) != 1 || len(enq.AtelierIDs) != 1 {
+		t.Fatalf("enqueued lives=%v atelier=%v", enq.ShopIDs, enq.AtelierIDs)
 	}
 }
 

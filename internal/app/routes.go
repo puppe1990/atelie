@@ -59,6 +59,7 @@ func registerRoutes(r *cais.Router, deps Deps, cfg cais.Config) {
 	r.Get("/skus", middleware.RequireAuthFunc("/login", skus.Index))
 	r.Post("/skus", middleware.RequireAuthFunc("/login", skus.Create))
 	r.Get("/dre", middleware.RequireAuthFunc("/login", finance.DRE))
+	r.Post("/dre", middleware.RequireAuthFunc("/login", finance.BookSave))
 	r.Get("/caixa", middleware.RequireAuthFunc("/login", finance.Cash))
 	r.Post("/caixa", middleware.RequireAuthFunc("/login", finance.CashCreate))
 	r.Get("/fabrica", middleware.RequireAuthFunc("/login", factory.Show))

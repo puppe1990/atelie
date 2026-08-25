@@ -31,3 +31,19 @@ func TestFactory_showsPiecesPerDay(t *testing.T) {
 		t.Fatalf("card=%v", card)
 	}
 }
+
+func TestFactory_showsSewnLotsFromChannel(t *testing.T) {
+	s := setupTestStore(t)
+	uid, _ := s.CreateUser("sewn@example.com", "h")
+	shopID, _ := s.CreateShop(models.Shop{UserID: uid, Name: "A", TikTokShopID: "s", Status: "sandbox", Timezone: "UTC"})
+	skuID, _ := s.UpsertSKU(models.SKU{ShopID: shopID, Code: "OVER", Name: "Camisa", SecondsPerPiece: 480})
+	_, _ = s.UpsertSewnLot(models.SewnLot{ShopID: shopID, SKUID: skuID, ExternalID: "sewn-over-1", Pieces: 40})
+	h := NewFactoryHandler(s, testSite(), cais.Config{}, setupTestInertia(t))
+	req := session.WithUserID(inertiaRequest(http.MethodGet, "/fabrica", nil), uid)
+	rr := httptest.NewRecorder()
+	h.Show(rr, req)
+	lots := assertInertiaProp(t, rr, "lots").([]any)
+	if len(lots) != 1 {
+		t.Fatalf("lots=%d", len(lots))
+	}
+}

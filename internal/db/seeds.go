@@ -6,6 +6,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/puppe1990/atelie/internal/channels"
 	"github.com/puppe1990/atelie/internal/content"
 	"github.com/puppe1990/atelie/internal/jobs"
 	"github.com/puppe1990/atelie/internal/models"
@@ -60,10 +61,11 @@ func SeedAtelier(s store.Store, shop models.Shop) error {
 	if err != nil {
 		return err
 	}
-	if len(existing) > 0 {
-		return nil
-	}
 	now := time.Now().UTC()
+	if len(existing) > 0 {
+		payload, _ := json.Marshal(jobs.SyncAtelierPayload{ShopID: shop.ID})
+		return jobs.PerformSyncAtelier(s, channels.Sandbox{})(context.Background(), payload)
+	}
 	midi, err := s.UpsertSKU(models.SKU{ShopID: shop.ID, Code: "MIDI", Name: "Vestido Midi", Story: "caimento fluido na live", CostCents: 4500, PriceCents: 12900, SecondsPerPiece: 1080})
 	if err != nil {
 		return err
@@ -83,32 +85,6 @@ func SeedAtelier(s store.Store, shop models.Shop) error {
 	}); err != nil {
 		return err
 	}
-	sales := []models.SKUSale{
-		{ShopID: shop.ID, SKUID: midi, Units: 31, Channel: "live", SoldAt: now, GMVCents: 400000, CostCents: 140000},
-		{ShopID: shop.ID, SKUID: linho, Units: 13, Channel: "shopee", SoldAt: now, GMVCents: 250000, CostCents: 90000},
-		{ShopID: shop.ID, SKUID: over, Units: 16, Channel: "tiktok", SoldAt: now, GMVCents: 150000, CostCents: 50000},
-	}
-	for _, sale := range sales {
-		if _, err := s.InsertSKUSale(sale); err != nil {
-			return err
-		}
-	}
-	ads := []models.Ad{
-		{ShopID: shop.ID, Channel: "shopee", Name: "Catálogo Shopee", SpendCents: 15000, GMVCents: 30000, StartedAt: now},
-		{ShopID: shop.ID, Channel: "tiktok", Name: "Spark live", SpendCents: 20000, GMVCents: 80000, StartedAt: now},
-		{ShopID: shop.ID, Channel: "nini", Name: "Nini atacado", SpendCents: 5000, GMVCents: 10000, StartedAt: now},
-	}
-	for _, ad := range ads {
-		if _, err := s.InsertAd(ad); err != nil {
-			return err
-		}
-	}
-	if _, err := s.InsertCashEntry(models.CashEntry{ShopID: shop.ID, Kind: "inflow", Category: "venda", AmountCents: 800000, HappenedAt: now, Note: "lives e marketplaces"}); err != nil {
-		return err
-	}
-	if _, err := s.InsertCashEntry(models.CashEntry{ShopID: shop.ID, Kind: "outflow", Category: "tecido", AmountCents: 280000, HappenedAt: now, Note: "CMV do mês"}); err != nil {
-		return err
-	}
 	desc := "Ateliê de 3 peças atemporais"
 	demo := "caimento e tecido na live"
 	if err := s.UpsertStoreStory(models.StoreStory{ShopID: shop.ID, ShopDescription: desc, Demonstrate: demo}); err != nil {
@@ -126,5 +102,6 @@ func SeedAtelier(s store.Store, shop models.Shop) error {
 			return err
 		}
 	}
-	return nil
+	payload, _ := json.Marshal(jobs.SyncAtelierPayload{ShopID: shop.ID})
+	return jobs.PerformSyncAtelier(s, channels.Sandbox{})(context.Background(), payload)
 }

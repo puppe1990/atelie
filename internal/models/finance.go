@@ -10,6 +10,7 @@ type CashEntry struct {
 	AmountCents int64     `json:"amountCents"`
 	HappenedAt  time.Time `json:"happenedAt"`
 	Note        string    `json:"note"`
+	Source      string    `json:"source"`
 }
 
 type MonthBook struct {

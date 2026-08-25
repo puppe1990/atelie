@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/puppe1990/cais/pkg/cais"
 	"github.com/puppe1990/cais/pkg/cais/session"
@@ -52,5 +53,29 @@ func TestFinance_dreAndCash(t *testing.T) {
 	entries, _ := s.ListCashEntries(shopID)
 	if len(entries) != 1 || entries[0].Kind != "inflow" {
 		t.Fatalf("%+v", entries)
+	}
+}
+
+func TestFinance_savesFixedCosts(t *testing.T) {
+	s := setupTestStore(t)
+	uid, _ := s.CreateUser("book@example.com", "h")
+	shopID, _ := s.CreateShop(models.Shop{UserID: uid, Name: "A", TikTokShopID: "s", Status: "sandbox", Timezone: "UTC"})
+	h := NewFinanceHandler(s, testSite(), cais.Config{}, setupTestInertia(t))
+	form := url.Values{}
+	form.Set("fixed_rent_cents", "150000")
+	form.Set("fixed_prolabore_cents", "80000")
+	form.Set("fixed_tools_cents", "20000")
+	form.Set("work_seconds_per_day", "28800")
+	post := httptest.NewRequest(http.MethodPost, "/dre", strings.NewReader(form.Encode()))
+	post.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	post = session.WithUserID(post, uid)
+	rr := httptest.NewRecorder()
+	h.BookSave(rr, post)
+	if rr.Code != http.StatusSeeOther || rr.Header().Get("Location") != "/dre" {
+		t.Fatalf("status=%d loc=%s", rr.Code, rr.Header().Get("Location"))
+	}
+	book, err := s.FindMonthBook(shopID, time.Now().UTC().Format("2006-01"))
+	if err != nil || book.FixedRentCents != 150000 || book.WorkSecondsPerDay != 28800 {
+		t.Fatalf("%+v err=%v", book, err)
 	}
 }

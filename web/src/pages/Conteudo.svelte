@@ -7,8 +7,10 @@
   export let shop = {}
   export let story = {}
   export let briefs = []
+  export let posts = []
 
   $: list = Array.isArray(briefs) ? briefs : []
+  $: published = Array.isArray(posts) ? posts : []
   let form = useForm({
     shop_description: story.shopDescription || '',
     demonstrate: story.demonstrate || '',
@@ -37,6 +39,17 @@
         </label>
         <button type="submit" class="mt-4 w-full rounded-full bg-live py-2.5 text-sm font-bold text-white">Gerar roteiros</button>
       </form>
+      {#if published.length > 0}
+        <h2 class="mt-8 text-sm font-bold">Publicado no Instagram sandbox</h2>
+        <div class="mt-3 grid gap-3">
+          {#each published as p}
+            <article class="glass-panel rounded-xl p-4">
+              <p class="font-extrabold">{p.hook}</p>
+              <a href={p.permalink} class="mt-2 block text-sm text-pulse underline">{p.permalink}</a>
+            </article>
+          {/each}
+        </div>
+      {/if}
     </div>
     <div class="lg:col-span-7">
       {#if list.length === 0}

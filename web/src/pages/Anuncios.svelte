@@ -1,5 +1,5 @@
 <script>
-  import { useForm } from '@inertiajs/svelte'
+  import { router, useForm } from '@inertiajs/svelte'
   import AppLayout from '../components/AppLayout.svelte'
   import { formatBRLFromCents, formatROAS } from '../lib/money.js'
   import { channelLabel } from '../lib/channel.js'
@@ -28,11 +28,17 @@
       <p class="label-caps text-mute">{shop.name || 'Loja'}</p>
       <h1 class="mt-1 text-3xl font-extrabold tracking-tight">Anúncios Shopee, TikTok e Nini</h1>
       <p class="mt-2 text-sm text-mute">
-        Sobe o anúncio, olha o retorno. Melhor canal agora: {bestChannel ? channelLabel(bestChannel) : 'ainda nenhum'}.
+        Campanhas vêm do sandbox Shopee, TikTok e Nini. Melhor canal agora:
+        {bestChannel ? channelLabel(bestChannel) : 'ainda nenhum'}.
       </p>
+      {#if shop.id}
+        <button type="button" class="mt-4 rounded-full bg-live px-5 py-2 text-sm font-bold text-white" on:click={() => router.post(`/shops/${shop.id}/sync`)}>
+          Puxar ads sandbox
+        </button>
+      {/if}
       <div class="mt-6 grid gap-3">
         {#if list.length === 0}
-          <p class="text-sm text-mute">Nenhum anúncio lançado. Coloca o spend e o GMV que a plataforma mostrou.</p>
+          <p class="text-sm text-mute">Nenhum anúncio. Puxa os canais no cockpit.</p>
         {:else}
           {#each list as ad}
             <article class="glass-panel rounded-xl p-4">

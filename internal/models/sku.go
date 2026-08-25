@@ -15,12 +15,13 @@ type SKU struct {
 }
 
 type SKUSale struct {
-	ID        int64     `json:"id"`
-	ShopID    int64     `json:"shopId"`
-	SKUID     int64     `json:"skuId"`
-	Units     int       `json:"units"`
-	Channel   string    `json:"channel"`
-	SoldAt    time.Time `json:"soldAt"`
-	GMVCents  int64     `json:"gmvCents"`
-	CostCents int64     `json:"costCents"`
+	ID         int64     `json:"id"`
+	ShopID     int64     `json:"shopId"`
+	SKUID      int64     `json:"skuId"`
+	ExternalID string    `json:"externalId"`
+	Units      int       `json:"units"`
+	Channel    string    `json:"channel"`
+	SoldAt     time.Time `json:"soldAt"`
+	GMVCents   int64     `json:"gmvCents"`
+	CostCents  int64     `json:"costCents"`
 }

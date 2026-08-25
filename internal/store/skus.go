@@ -29,6 +29,19 @@ func (s *SQLiteStore) UpsertSKU(sku models.SKU) (int64, error) {
 	return id, nil
 }
 
+func (s *SQLiteStore) FindSKUByCode(shopID int64, code string) (models.SKU, error) {
+	var sku models.SKU
+	err := s.db.QueryRow(
+		`SELECT id, shop_id, code, name, story, cost_cents, price_cents, seconds_per_piece
+		 FROM skus WHERE shop_id = ? AND code = ?`,
+		shopID, code,
+	).Scan(&sku.ID, &sku.ShopID, &sku.Code, &sku.Name, &sku.Story, &sku.CostCents, &sku.PriceCents, &sku.SecondsPerPiece)
+	if err != nil {
+		return models.SKU{}, fmt.Errorf("find sku by code: %w", mapNotFound(err))
+	}
+	return sku, nil
+}
+
 func (s *SQLiteStore) ListSKUsByShop(shopID int64) ([]models.SKU, error) {
 	rows, err := s.db.Query(
 		`SELECT id, shop_id, code, name, story, cost_cents, price_cents, seconds_per_piece
