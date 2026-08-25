@@ -14,8 +14,17 @@
   export let bestAdChannel = ''
   export let blendBreakEven = 0
   export let blendOk = false
+  export let accounts = []
+  export let ready = {}
 
   $: result = Number(dre.resultCents || 0)
+  $: list = Array.isArray(accounts) ? accounts : []
+  function connected(ch) {
+    return list.some((a) => a.channel === ch && a.status)
+  }
+  function connect(ch) {
+    router.post(`/channels/${ch}/connect`)
+  }
 </script>
 
 <svelte:head>
@@ -66,6 +75,24 @@
     </div>
 
     <aside class="flex flex-col gap-4 lg:col-span-4">
+      <div class="glass-panel rounded-xl p-4">
+        <p class="label-caps text-pulse">APIs sandbox</p>
+        <p class="mt-2 text-sm text-mute">Cada botão liga o client oficial no host de teste. Sem credencial, usa o mesmo JSON da API.</p>
+        <div class="mt-4 grid gap-2">
+          <button type="button" class="rounded-full border border-line px-3 py-2 text-left text-sm" on:click={() => connect('shopee')}>
+            Shopee Open Platform {connected('shopee') ? '· sandbox' : ''}
+          </button>
+          <button type="button" class="rounded-full border border-line px-3 py-2 text-left text-sm" on:click={() => connect('tiktok_ads')}>
+            TikTok Ads {connected('tiktok_ads') ? '· sandbox' : ''}{ready.tiktokAds ? ' · OAuth pronto' : ''}
+          </button>
+          <button type="button" class="rounded-full border border-line px-3 py-2 text-left text-sm" on:click={() => connect('nini')}>
+            Nini {connected('nini') ? '· sandbox' : ''}
+          </button>
+          <button type="button" class="rounded-full border border-line px-3 py-2 text-left text-sm" on:click={() => connect('instagram')}>
+            Instagram Graph {connected('instagram') ? '· sandbox' : ''}
+          </button>
+        </div>
+      </div>
       <a href="/conteudo" class="glass-panel rounded-xl p-4 hover:border-live/40">
         <p class="label-caps text-pulse">Instagram</p>
         <p class="mt-2 font-extrabold">Storytelling da loja</p>

@@ -4,9 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"testing"
-	"time"
 
-	"github.com/puppe1990/atelie/internal/channels"
 	"github.com/puppe1990/atelie/internal/models"
 )
 
@@ -21,8 +19,7 @@ func TestPerformSyncAtelier_pullsChannelsAndIsIdempotent(t *testing.T) {
 	}
 
 	payload, _ := json.Marshal(SyncAtelierPayload{ShopID: shopID})
-	cat := channels.Sandbox{Now: func() time.Time { return time.Date(2026, 8, 25, 15, 0, 0, 0, time.UTC) }}
-	h := PerformSyncAtelier(s, cat)
+	h := PerformSyncAtelier(s, DefaultServices())
 	if err := h(context.Background(), payload); err != nil {
 		t.Fatal(err)
 	}
@@ -55,7 +52,7 @@ func TestPerformSyncAtelier_pullsChannelsAndIsIdempotent(t *testing.T) {
 func TestPerformSyncAtelier_skipsUnknownSKU(t *testing.T) {
 	s, _, shopID := seedShop(t)
 	payload, _ := json.Marshal(SyncAtelierPayload{ShopID: shopID})
-	if err := PerformSyncAtelier(s, channels.Sandbox{})(context.Background(), payload); err != nil {
+	if err := PerformSyncAtelier(s, DefaultServices())(context.Background(), payload); err != nil {
 		t.Fatal(err)
 	}
 	sales, _ := s.ListSKUSales(shopID)

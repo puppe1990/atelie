@@ -69,6 +69,9 @@ type Store interface {
 	ListContentPosts(shopID int64) ([]models.ContentPost, error)
 	UpsertMonthBook(b models.MonthBook) error
 	FindMonthBook(shopID int64, yearMonth string) (models.MonthBook, error)
+	UpsertChannelAccount(a models.ChannelAccount) (int64, error)
+	ListChannelAccounts(shopID int64) ([]models.ChannelAccount, error)
+	FindChannelAccount(shopID int64, channel string) (models.ChannelAccount, error)
 	Sessions() session.Store
 	DB() *sql.DB
 	Ping() error

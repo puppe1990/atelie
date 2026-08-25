@@ -6,7 +6,6 @@ import (
 	"errors"
 	"time"
 
-	"github.com/puppe1990/atelie/internal/channels"
 	"github.com/puppe1990/atelie/internal/content"
 	"github.com/puppe1990/atelie/internal/jobs"
 	"github.com/puppe1990/atelie/internal/models"
@@ -64,7 +63,7 @@ func SeedAtelier(s store.Store, shop models.Shop) error {
 	now := time.Now().UTC()
 	if len(existing) > 0 {
 		payload, _ := json.Marshal(jobs.SyncAtelierPayload{ShopID: shop.ID})
-		return jobs.PerformSyncAtelier(s, channels.Sandbox{})(context.Background(), payload)
+		return jobs.PerformSyncAtelier(s, jobs.DefaultServices())(context.Background(), payload)
 	}
 	midi, err := s.UpsertSKU(models.SKU{ShopID: shop.ID, Code: "MIDI", Name: "Vestido Midi", Story: "caimento fluido na live", CostCents: 4500, PriceCents: 12900, SecondsPerPiece: 1080})
 	if err != nil {
@@ -103,5 +102,5 @@ func SeedAtelier(s store.Store, shop models.Shop) error {
 		}
 	}
 	payload, _ := json.Marshal(jobs.SyncAtelierPayload{ShopID: shop.ID})
-	return jobs.PerformSyncAtelier(s, channels.Sandbox{})(context.Background(), payload)
+	return jobs.PerformSyncAtelier(s, jobs.DefaultServices())(context.Background(), payload)
 }

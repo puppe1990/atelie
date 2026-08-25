@@ -33,6 +33,11 @@ func (h *CockpitHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+	accounts, err := h.store.ListChannelAccounts(shop.ID)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
 	props := inertia.Props{
 		"site":           meta.ForRequest(h.site, r),
 		"shop":           shopPublicProps(shop),
@@ -42,6 +47,8 @@ func (h *CockpitHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		"bestAdChannel":  snap.BestAdChannel,
 		"blendBreakEven": snap.BlendBreakEven,
 		"blendOk":        snap.BlendOK,
+		"accounts":       accounts,
+		"ready":          channelReadyFlags(),
 	}
 	if msg, ok := flash.MessageFromRequest(r); ok {
 		props["flash"] = inertia.Flash{msg.Kind: msg.Message}
